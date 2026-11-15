@@ -7,7 +7,9 @@ from .forms import RegisterForm
 from .forms import ProfileForm
 from django.contrib.auth.decorators import login_required
 from .models import Profile
-
+from pathlib import Path
+from django.conf import settings
+from django.http import FileResponse
 
 @login_required
 def edit_profile(request):
@@ -133,3 +135,14 @@ def delete_account(request):
         return redirect('home')
 
     return render(request, 'accounts/delete_account.html')
+
+def najva_service_worker(request):
+    file_path = Path(settings.BASE_DIR) / 'najva-messaging-sw.js'
+
+    response = FileResponse(
+        open(file_path, 'rb'),
+        content_type='application/javascript'
+    )
+
+    response['Cache-Control'] = 'no-cache'
+    return response
