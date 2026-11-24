@@ -25,7 +25,7 @@ def home(request):
     paginator = Paginator(musics, 12)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
-    latest_albums = Album.objects.select_related('artist').order_by('-is_trending', '-created_at')[:8]
+    latest_albums = Album.objects.select_related('artist').order_by('-is_trending', '-created_at')[:12]
     user_has_vip = False
     # بررسی اینکه کاربر در صفحه دوم به بعد پجینیشن است یا خیر
     is_paginated_page = bool(page_number)
