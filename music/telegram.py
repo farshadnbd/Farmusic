@@ -50,22 +50,45 @@ def send_new_music_to_telegram(music):
     api_base = getattr(settings, "TELEGRAM_API_BASE", "https://api.telegram.org")
     bot_token = settings.TELEGRAM_BOT_TOKEN
     chat_id = settings.TELEGRAM_CHAT_ID
+    proxies = telegram_request_proxies()
 
-    # اگر کاور روی FTP داریم، مستقیماً از URL آن استفاده کن
-    if music.cover_url:
-        print("🖼 Cover URL:", music.cover_url)
-        url = f"{api_base}/bot{bot_token}/sendPhoto"
-        data = {"chat_id": chat_id, "photo": music.cover_url, "caption": caption, "parse_mode": "HTML", }
-    else:
-        print("⚠️ No cover_url - sending text message")
-        url = f"{api_base}/bot{bot_token}/sendMessage"
-        data = {"chat_id": chat_id, "text": caption, "parse_mode": "HTML", "disable_web_page_preview": False, }
-
-    print("📤 Telegram URL:", url)
-    print("📤 Telegram Chat ID:", chat_id)
+    has_local_cover = bool(music.cover and getattr(music.cover, "path", None) and os.path.exists(music.cover.path))
 
     try:
-        response = requests.post(url, data=data, timeout=30, proxies=telegram_request_proxies(), )
+        if has_local_cover:
+            print("🖼 Sending local cover file:", music.cover.path)
+            url = f"{api_base}/bot{bot_token}/sendPhoto"
+            data = {
+                "chat_id": chat_id,
+                "caption": caption,
+                "parse_mode": "HTML",
+            }
+            with open(music.cover.path, "rb") as photo_file:
+                files = {"photo": photo_file}
+                response = requests.post(url, data=data, files=files, timeout=30, proxies=proxies)
+
+        elif music.cover_url:
+            print("🖼 Fallback to Cover URL:", music.cover_url)
+            url = f"{api_base}/bot{bot_token}/sendPhoto"
+            data = {
+                "chat_id": chat_id,
+                "photo": music.cover_url,
+                "caption": caption,
+                "parse_mode": "HTML",
+            }
+            response = requests.post(url, data=data, timeout=30, proxies=proxies)
+
+        else:
+            print("⚠️ No local cover or cover_url - sending text message")
+            url = f"{api_base}/bot{bot_token}/sendMessage"
+            data = {
+                "chat_id": chat_id,
+                "text": caption,
+                "parse_mode": "HTML",
+                "disable_web_page_preview": False,
+            }
+            response = requests.post(url, data=data, timeout=30, proxies=proxies)
+
         print("📤 Telegram Send Status:", response.status_code)
         print("📤 Telegram Send Response:", response.text)
 
@@ -76,7 +99,6 @@ def send_new_music_to_telegram(music):
 
     except Exception as e:
         print("❌ Telegram Send Error:", repr(e))
-
 
 def process_telegram_audio(audio_data):
     """دریافت فایل صوتی از تلگرام با پروکسی، استخراج اطلاعات، ذخیره در جنگو و آپلود به هاست دانلود"""
