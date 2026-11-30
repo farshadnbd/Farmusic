@@ -185,11 +185,8 @@ def process_telegram_audio(audio_data):
         main_artist_name = artist_names[0]
         artist, _ = Artist.objects.get_or_create(name=main_artist_name)
 
-        if len(artist_names) > 1:
-            featured_artists_str = ", ".join(artist_names[1:])
-            display_title = f"{title} (Ft. {featured_artists_str})"
-        else:
-            display_title = title
+        # فقط همینجا رو تغییر دادیم تا (Ft. ...) به اسم آهنگ اضافه نشود
+        display_title = title
 
         # ۵. مدیریت ژانر
         genre_name = normalize_genre(metadata.get("genre"))
