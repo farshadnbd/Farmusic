@@ -7,7 +7,7 @@ from django.http import HttpResponse
 from accounts.views import najva_service_worker
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('secret-admin-panel/', admin.site.urls),
     path('', include('music.urls')),  # 👈 تمام مسیرهای موزیک، سایتمپ و ربات اینجاست
     path('accounts/', include('accounts.urls')),
     path('payments/', include('payments.urls')),
